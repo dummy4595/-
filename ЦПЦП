@@ -1,0 +1,45 @@
+with open('5.xlsx', 'rb') as f:
+    c = f.read()
+import re
+
+# Извлекаем все числа из файла
+rows_data = re.findall(rb'(\d+)[^\d]+(\d+)[^\d]+(\d+)[^\d]+(\d+)[^\d]+(\d+)[^\d]+(\d+)[^\d]+(\d+)[^\d]+(\d+)', c)
+
+max_row_number = 0
+
+for row_idx, row_bytes in enumerate(rows_data, 1):
+    nums = [int(x) for x in row_bytes]
+    
+    # Подсчитываем частоты чисел в строке
+    freq = {}
+    for num in nums:
+        freq[num] = freq.get(num, 0) + 1
+    
+    # Проверяем первое условие: ровно три числа повторяются дважды, остальные два уникальны
+    count_pairs = 0
+    unique_numbers = []
+    paired_numbers = []
+    
+    for num, count in freq.items():
+        if count == 2:
+            count_pairs += 1
+            paired_numbers.append(num)
+        elif count == 1:
+            unique_numbers.append(num)
+    
+    # Должно быть 3 пары и 2 уникальных числа (всего 8 чисел)
+    if count_pairs != 3 or len(unique_numbers) != 2:
+        continue
+    
+    # Проверяем второе условие
+    max_paired = max(paired_numbers)
+    min_paired = min(paired_numbers)
+    square_diff = (max_paired - min_paired) ** 2
+    
+    sum_squares_unique = sum(x**2 for x in unique_numbers)
+    double_sum_squares = 2 * sum_squares_unique
+    
+    if square_diff > double_sum_squares:
+        max_row_number = row_idx
+
+print(max_row_number)
